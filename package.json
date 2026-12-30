@@ -1,0 +1,19 @@
+{
+  "name": "data-fp-furusato",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc",
+    "test": "node --test",
+    "build": "vite build",
+    "deploy": "npm run check && npm test && npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-jp": "6.0.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}

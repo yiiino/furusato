@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ふるさと納税計算(FP監修)</title>
+<meta name="description" content="2026年のふるさと納税の寄附上限を年収だけで概算。社会保険料や扶養、iDeCoなどを加えて詳しく試算できます。給与所得者向け。">
+<link rel="canonical" href="https://furusato.data-fp.jp/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+<script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+<main>
+<header><h1>ふるさと納税計算<span>(FP監修)</span></h1><span>2026年分</span></header>
+<noscript>計算には JavaScript を有効にしてください。</noscript>
+<section class="result" role="status" aria-atomic="true">
+<h2>年間の寄附上限の目安</h2>
+<div id="value"></div>
+<div id="subtitle"></div>
+</section>
+<section id="inputs">
+<div class="line salary"><label for="pay">給与年収<small>税引き前・賞与込み</small></label><div class="money"><input id="pay" value="600" inputmode="decimal" autocomplete="off"><span id="unit">万円</span></div></div>
+<div id="slider"><input type="range" aria-label="給与年収（万円）" min="0" max="2000" step="10" value="600" id="scale"><div><span>0</span><span>500</span><span>1,000</span><span>1,500</span><span>2,000万円</span></div></div>
+
+<details id="family"><summary>配偶者・扶養親族 <span id="familyInfo">なし</span></summary>
+<div class="line"><label for="spouse">配偶者控除</label><select id="spouse"><option value="0">なし・共働きなど</option><option value="1">あり（70歳未満）</option><option value="2">あり（70歳以上）</option></select></div>
+<details id="dependents"><summary>扶養親族 <span id="people">なし</span></summary>
+<p>配偶者を除き、12月31日時点の年齢で数えます。合計所得62万円以下（給与のみなら年収136万円以下）の方が対象です。</p>
+<div id="counts"></div></details>
+</details>
+<button id="exact" aria-expanded="false" aria-controls="more">詳しく計算する</button>
+<div id="more" hidden>
+<div class="line"><label for="slip">今年の源泉徴収票</label><select id="slip"><option value="yes">手元にある</option><option value="no">まだ届いていない</option></select></div>
+<div id="amounts"></div>
+<details id="policies"><summary>生命保険・地震保険 <span id="policySummary">なし</span></summary>
+<label class="care"><input type="checkbox" id="direct">住民税の控除額を直接入力する</label>
+<div id="premiums">
+<p id="premiumNote"></p>
+<div id="premiumFields"></div>
+<p>「旧長期損害保険料の金額」がある場合は、住民税の控除額を直接入力してください。</p>
+</div>
+<div id="directFields" hidden></div>
+<small id="policyResult" role="status"></small>
+</details>
+<details id="housing"><summary>住宅ローン控除 <span id="housingInfo">なし</span></summary>
+<div class="line"><label for="mortgage">年間の控除可能額<small>住宅借入金等特別控除可能額</small></label><div class="money"><input id="mortgage" inputmode="numeric" placeholder="0">円</div></div>
+<div id="housingOptions" hidden>
+<div class="line"><label for="category">入居区分</label><select id="category"><option value="normal">2025年以前・通常（5%）</option><option value="special">特定取得等（7%）</option><option value="new">2026年入居（5%）</option></select></div>
+<div class="line" id="filingRow" hidden><label for="filing">申告方法</label><select id="filing"><option value="return">確定申告</option><option value="one">ワンストップ特例</option></select></div>
+<div class="line"><label for="nationalInsurance">生命・地震保険料控除<small>所得税分の合計（住民税分は上欄）</small></label><div class="money"><input id="nationalInsurance" inputmode="numeric" placeholder="0">円</div></div>
+<p>特定取得等は主に2014年4月〜2021年入居で消費税8％・10％の住宅と、2022年入居の一部です。</p>
+<p id="filingHint"></p>
+</div>
+</details>
+<details id="medicalBox"><summary>医療費控除 <span id="medicalInfo">なし</span></summary>
+<p>確定申告で医療費控除を受ける方だけ入力してください。申告する場合、ワンストップ特例は使えません。</p>
+<div id="medicalFields"></div>
+</details>
+</div>
+
+</section>
+<section id="below">
+<div id="compare" hidden><b>前回の試算</b>　<span id="old"></span><small id="oldInfo"></small></div>
+<div class="tools"><details id="about"><summary>計算方法・出典</summary>
+<p id="note"></p>
+<details><summary id="breakdown">計算の内訳</summary><dl id="rows"></dl></details>
+<details><summary>ざっくり計算の幅と社会保険料</summary>
+<p>下の金額では、iDeCoを年27万6,000円（企業年金のない会社員の上限）、住民税の生命保険料控除を7万円、地震保険料控除を2万5,000円とします。社会保険料は、健康保険の本人負担を6.5％（法律上の料率の上限13％の半分）、介護保険料あり、雇用保険0.6％とし、賞与も保険料の対象になる上限額まで含めます。上の金額は、どの控除もなく、下に示す標準的な社会保険料の場合です。それぞれ千円未満を切り捨てます。</p>
+<p>医療費控除や住宅ローン控除を受ける方、小規模企業共済に加入している方、家族の国民年金を払っている方などは、下の金額を下回ることがあります。</p>
+<p>標準的な社会保険料は、年収を12等分し、厚生年金9.15％（月65万円まで）、健康保険4.925％と子ども・子育て支援金0.115％、介護保険0.81％（いずれも月139万円まで）、雇用保険0.5％を合算。東京・一般の事業の令和8年度の本人負担率を通年で用い、標準報酬の等級、賞与の配分、年度途中の料率変更は省略します。</p>
+<a href="https://www.kyoukaikenpo.or.jp/assets/R8_13tokyo.pdf">協会けんぽ東京支部｜保険料額表（PDF）</a>
+</details>
+<details><summary>上限額の計算式と税制改正</summary>
+<p>上限額 ＝ 2,000円 ＋ 調整控除後の住民税所得割額 × 20％ ÷（90％ − 特例控除に使う所得税率 × 1.021）。所得割がない場合は0円と表示します。</p>
+<p>令和9年度の住民税を標準税率10％、基礎控除43万円で計算します。特例控除の税率は住民税の課税総所得金額から人的控除差と、所得税の基礎控除のうち48万円を超える部分を引いて判定します。</p>
+<p>確定申告では、寄附金を所得から差し引くことで所得税が下がり、住宅ローン控除を使い切れなくなる場合があります。ワンストップ特例では、寄附分は住民税だけから差し引きます。</p>
+<p>住宅ローン控除を入力した場合は、住宅ローン控除の利用額が寄附前より減らず、住民税の残額に収まる範囲に上限を調整します。復興特別所得税や税率の変化で差が出るため、自己負担額は概算です。</p>
+<a href="https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/furusato/mechanism/deduction.html">総務省｜ふるさと納税の控除のしくみ</a>
+<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm">国税庁｜ふるさと納税</a></details>
+<details><summary>対象となる方と申告時の注意点</summary>
+<p>給与収入のみで年収2,000万円以下の方が対象です。配偶者控除は配偶者の合計所得が62万円以下の場合に選びます。配偶者特別控除、特定親族特別控除、ひとり親・障害者控除、自治体独自の税率や端数処理などは反映していません。</p>
+<p>名古屋市にお住まいの方は、市民税の減税により、上限額がこの試算より約4％低くなります（令和7年4月時点の税率）。</p>
+<p>確定申告で寄附金控除により税率が変わる場合や、他の税額控除がある場合などは自己負担が2,000円を超えることがあります。医療費控除などで確定申告する場合は、ワンストップ特例の申請分も含めて寄附を申告してください。</p></details>
+
+
+<p>計算はブラウザ内で行い、入力内容は送信しません。</p>
+</details><button id="save">比較用に残す</button><button id="clear" hidden>比較を終了</button><button id="reset">リセット</button></div>
+</section>
+<footer aria-labelledby="disclaimer">
+<h2 id="disclaimer">免責事項</h2>
+<p>試算結果は目安であり、実際の控除額や自己負担額を保証するものではありません。本シミュレーターの利用により生じた損害や不利益について、運営者は責任を負いません。</p>
+</footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle" aria-describedby="guideText">
+<div class="guideHead"><h2 id="guideTitle"></h2><button id="dismiss" autofocus>閉じる</button></div>
+<button id="guideSwitch"></button>
+<p id="guideText"></p>
+<figure id="example">
+<figcaption>給与所得の源泉徴収票（見本・一部抜粋）</figcaption>
+<svg id="formSample" viewBox="0 0 820 450" role="img" aria-label="源泉徴収票の参照欄を緑の枠で示した見本">
+<rect width="820" height="450" fill="white"/>
+<g transform="translate(10 10)">
+<g stroke="#585b59" fill="none">
+<rect width="800" height="430"/>
+<path d="M0 36H800M0 82H800M0 129H800M0 162H800M0 192H800M0 250H800M0 310H800M0 350H800M60 390H800
+M150 0V82M320 0V82M480 0V82M640 0V82
+M112 82V162M270 82V162M356 129V162M442 129V162M528 129V162M614 82V162M672 82V162
+M158 162V250M342 162V250M492 162V250M642 162V250
+M70 310V350M216 310V350M362 310V350M508 310V350M654 310V350
+M60 350V430M202 350V430M342 350V430M502 350V430M630 350V430"/>
+<path stroke-width=".6" d="M207 36V82M264 36V82M426 36V82M586 36V82M744 36V82M252 192V250M426 192V250M576 192V250M738 192V250"/>
+</g>
+<g text-anchor="middle" font-size="14">
+<text x="75" y="24">種　　　別</text><text x="235" y="24">支　払　金　額</text>
+<text x="400" y="15">給与所得控除後の金額</text><text x="400" y="31">（調整控除後）</text>
+<text x="560" y="24">所得控除の額の合計額</text><text x="720" y="24">源泉徴収税額</text>
+<text x="75" y="68">給与・賞与</text>
+<text x="56" y="101">（源泉）控除</text><text x="56" y="119">対象配偶者</text>
+<text x="191" y="101">配偶者（特別）</text><text x="191" y="119">控除の額</text>
+<text x="442" y="101">控除対象扶養親族等の数</text><text x="442" y="120">（配偶者を除く。）</text>
+<text x="643" y="101" font-size="11">16歳未満</text><text x="643" y="119" font-size="11">扶養親族</text>
+<text x="736" y="110">障害者の数</text>
+<text x="79" y="182" font-size="12">特定親族特別控除の額</text><text x="250" y="182">社会保険料等の金額</text>
+<text x="417" y="182">生命保険料の控除額</text><text x="567" y="182">地震保険料の控除額</text>
+<text x="721" y="182" font-size="11">住宅借入金等特別控除の額</text>
+<text x="18" y="268">摘要</text>
+<text x="35" y="326" font-size="10">生命保険料の</text><text x="35" y="342" font-size="10">金額の内訳</text>
+<path d="M132 310V350" stroke="#585b59"/><text x="101" y="326" font-size="10">新生命保険料の</text><text x="101" y="340" font-size="10">金額</text><text x="209" y="337" text-anchor="end" font-size="16">24,000</text>
+<path d="M278 310V350" stroke="#585b59"/><text x="247" y="326" font-size="10">旧生命保険料の</text><text x="247" y="340" font-size="10">金額</text><text x="355" y="337" text-anchor="end" font-size="16"></text>
+<path d="M424 310V350" stroke="#585b59"/><text x="393" y="326" font-size="8">介護医療保険料の</text><text x="393" y="340" font-size="10">金額</text><text x="501" y="337" text-anchor="end" font-size="16">32,000</text>
+<path d="M570 310V350" stroke="#585b59"/><text x="539" y="326" font-size="7">新個人年金保険料の</text><text x="539" y="340" font-size="10">金額</text><text x="647" y="337" text-anchor="end" font-size="16"></text>
+<path d="M716 310V350" stroke="#585b59"/><text x="685" y="326" font-size="7">旧個人年金保険料の</text><text x="685" y="340" font-size="10">金額</text><text x="793" y="337" text-anchor="end" font-size="16"></text>
+<text x="30" y="375" font-size="12">住宅</text><text x="30" y="394" font-size="12">ローン</text><text x="30" y="413" font-size="12">控除</text>
+<text x="131" y="375" font-size="12">適用数</text><text x="422" y="375" font-size="12">居住開始年月日</text>
+<text x="131" y="406" font-size="12">住宅借入金等</text><text x="131" y="422" font-size="12">特別控除可能額</text>
+<text x="422" y="414" font-size="12">特別控除区分</text><text x="566" y="414" font-size="12">年末残高</text>
+</g>
+<g font-size="11"><text x="157" y="49">内</text><text x="247" y="49">千</text><text x="302" y="49">円</text><text x="165" y="210">内</text></g>
+<g font-size="20" text-anchor="end">
+<text x="198" y="73">6</text><text x="257" y="73">000</text><text x="310" y="73">000</text>
+<text x="418" y="73">4 360</text><text x="471" y="73">000</text>
+<text x="244" y="214" font-size="17">120</text><text x="331" y="214" font-size="17">000</text>
+<text x="244" y="242">1 020</text><text x="331" y="242">000</text>
+<text x="417" y="242">40</text><text x="483" y="242">000</text>
+<text x="567" y="242">10</text><text x="633" y="242">000</text>
+<text x="331" y="418">200 000</text>
+</g>
+<rect id="bbox" stroke="#00613d" stroke-width="4" fill="#008d58" fill-opacity=".12" rx="2"/>
+</g></svg>
+</figure>
+<figure id="payslip">
+<figcaption>給与明細（見本）</figcaption>
+<svg id="payslipSample" viewBox="0 0 820 260" role="img" aria-label="給与明細の参照欄を緑の枠で示した見本"></svg>
+</figure>
+<div id="guideExample"></div>
+</dialog></body></html>

@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "data-fp-furusato",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "furusato.data-fp.jp", "custom_domain": true }],
+  "assets": { "directory": "./dist" }
+}
