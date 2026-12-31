@@ -56,7 +56,7 @@ function drawPayslip(svg: SVGSVGElement){
   ]).join('')
   svg.innerHTML=`<rect width="820" height="260" fill="white"/><g transform="translate(10 10)">
 <path d="M0 0H800V240H0ZM0 80H800M0 160H800M60 0V240M208 0V240M356 0V240M504 0V240M652 0V240" stroke="#585b59" fill="none"/>${cells}
-<rect id="payslipBox" stroke="#00613d" stroke-width="4" fill="#008d58" fill-opacity=".12" rx="2"/></g>`
+<rect id="payslipBox" rx="2"/></g>`
 }
 
 // 見本の該当欄を囲む。スマートフォンは枠の周囲を拡大し、欄名が読める範囲を残す。

@@ -1,5 +1,3 @@
-import '@fontsource/ibm-plex-sans-jp/400.css'
-import '@fontsource/ibm-plex-sans-jp/600.css'
 import {el,find,inputEl,labelOf,labelText,lineOf,selectEl} from './dom.ts'
 import {setupGuide} from './guide.ts'
 import {calculate,estimate,LIFE_CAP,medicalDeduction,residentLife,residentQuake,social,splitPremium} from './tax.ts'

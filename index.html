@@ -87,18 +87,18 @@
 <p>計算はブラウザ内で行い、入力内容は送信しません。</p>
 </details><button id="save">比較用に残す</button><button id="clear" hidden>比較を終了</button><button id="reset">リセット</button></div>
 </section>
+</main>
 <footer aria-labelledby="disclaimer">
 <h2 id="disclaimer">免責事項</h2>
 <p>試算結果は目安であり、実際の控除額や自己負担額を保証するものではありません。本シミュレーターの利用により生じた損害や不利益について、運営者は責任を負いません。</p>
 </footer>
-</main>
 <dialog id="guide" aria-labelledby="guideTitle" aria-describedby="guideText">
 <div class="guideHead"><h2 id="guideTitle"></h2><button id="dismiss" autofocus>閉じる</button></div>
 <button id="guideSwitch"></button>
 <p id="guideText"></p>
 <figure id="example">
 <figcaption>給与所得の源泉徴収票（見本・一部抜粋）</figcaption>
-<svg id="formSample" viewBox="0 0 820 450" role="img" aria-label="源泉徴収票の参照欄を緑の枠で示した見本">
+<svg id="formSample" viewBox="0 0 820 450" role="img" aria-label="源泉徴収票の参照欄に黄色い印を付けた見本">
 <rect width="820" height="450" fill="white"/>
 <g transform="translate(10 10)">
 <g stroke="#585b59" fill="none">
@@ -146,12 +146,12 @@ M60 350V430M202 350V430M342 350V430M502 350V430M630 350V430"/>
 <text x="567" y="242">10</text><text x="633" y="242">000</text>
 <text x="331" y="418">200 000</text>
 </g>
-<rect id="bbox" stroke="#00613d" stroke-width="4" fill="#008d58" fill-opacity=".12" rx="2"/>
+<rect id="bbox" rx="2"/>
 </g></svg>
 </figure>
 <figure id="payslip">
 <figcaption>給与明細（見本）</figcaption>
-<svg id="payslipSample" viewBox="0 0 820 260" role="img" aria-label="給与明細の参照欄を緑の枠で示した見本"></svg>
+<svg id="payslipSample" viewBox="0 0 820 260" role="img" aria-label="給与明細の参照欄に黄色い印を付けた見本"></svg>
 </figure>
 <div id="guideExample"></div>
 </dialog></body></html>
